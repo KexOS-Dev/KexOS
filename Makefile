@@ -12,7 +12,8 @@ KERNEL_OBJS := $(addprefix bin/kernel/, $(KERNEL_S_SOURCES:.S=.S.o) $(KERNEL_C_S
 
 # Flags
 ASFLAGS = -f elf32 -g -F dwarf
-CCFLAGS = -target i386-elf -std=gnu11 -ffreestanding -Wall -Wextra -nostdlib -I kernel -fno-stack-protector -Wno-unused-parameter -fno-stack-check -fno-lto -mno-mmx -mno-80387 -mno-sse -mno-sse2 -mno-red-zone
+CCFLAGS = -target i386-elf -std=gnu11 -ffreestanding -Wall -Wextra -nostdlib -I kernel -fno-stack-protector -Wno-unused-parameter -fno-stack-check -fno-lto -mno-mmx -mno-80387 -mno-sse -mno-sse2 -mno-red-zone -nostdinc -Ikernel/i386 -Ikernel/drv -Ikernel/lib
+CCFLAGS += -Wno-unused-function
 QEMUFLAGS = -vga std -cdrom bin/$(IMAGE_NAME).iso -boot d -vnc :0 -no-reboot
 LDFLAGS = -m elf_i386 -Tkernel/linker.ld -z noexecstack
 
@@ -25,7 +26,7 @@ run: all
 	@qemu-system-i386 $(QEMUFLAGS)
 
 run-gdb: all
-	@qemu-system-i386 $(QEMUFLAGS) -d int
+	@qemu-system-i386 $(QEMUFLAGS) -d int,cpu_reset
 
 bin/kernel/%.c.o: kernel/%.c
 	@echo " CC $<"
